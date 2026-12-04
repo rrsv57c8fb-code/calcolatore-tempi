@@ -125,14 +125,225 @@ function fitExponent(arr){
  return {a,b,rms};
 }
 $('calculate').onclick=()=>{
- let target=Number($('target').value);if(!(target>0))return alert('Inserisci una distanza valida.');
- if(!data.tests.length)return alert('Non hai ancora inserito un test massimale o una gara. Le ripetute da sole non bastano per una previsione attendibile: puoi comunque analizzarle nella sezione Allenamenti.');
- let arr=data.tests,fit=arr.length>=2&&$('model').value==='personal'?fitExponent(arr):null;
- let b=fit?fit.b:1.06,estimate=fit?Math.exp(fit.a+b*Math.log(target)):arr[arr.length-1].sec*Math.pow(target/arr[arr.length-1].km,b);
- let min=Math.min(...arr.map(t=>t.km)),max=Math.max(...arr.map(t=>t.km)),outside=target<min/2||target>max*2;
- let uncertainty=Math.min(.15,.035+(fit?fit.rms:0)+(outside?.04:0)+(arr.length===1?.035:0));
- let out=$('prediction');out.classList.remove('hidden');
- out.innerHTML=`<div class="result"><div class="eyebrow">PRESTAZIONE STIMATA</div><div class="big">${fmt(estimate)}</div><div>${target} km · ${pace(estimate/target)}</div><div class="small muted" style="margin-top:8px">Fascia orientativa ${fmt(estimate*(1-uncertainty))} – ${fmt(estimate*(1+uncertainty))}</div></div><div class="metricrow"><span>Modello</span><strong>${fit?'Personalizzato':'Riegel 1,06'}</strong></div><div class="metricrow"><span>Esponente</span><strong>${b.toFixed(3)}</strong></div><div class="metricrow"><span>Test utilizzati</span><strong>${arr.length}</strong></div><p class="small muted">La fascia è un margine euristico, non un intervallo statistico certificato. ${outside?'La distanza è lontana dalle distanze testate: la previsione è più incerta.':''} Il modello è più utile con test massimali su più distanze e condizioni confrontabili.</p>`;
+ 
+function estimateFromWorkouts(workouts,targetKm){
+ if(!workouts.length)return null;
+
+ const estimates=workouts.map(w=>{
+  const reps=w.reps||[];
+  if(!reps.length||!(w.dist>0))return null;
+
+  const avg=reps.reduce((a,b)=>a+b,0)/reps.length;
+  const volumeKm=(w.dist*reps.length)/1000;
+  if(!(volumeKm>0))return null;
+
+  const recovery=Number(w.recovery)||0;
+  const rpe=Number(w.rpe)||7;
+  const repDuration=avg;
+
+  // Correzione per passare dal ritmo delle ripetute
+  // a una prestazione continua indicativa.
+  let penalty=0.04;
+
+  if(repDuration<45)penalty+=0.055;
+  else if(repDuration<90)penalty+=0.035;
+  else if(repDuration<180)penalty+=0.02;
+
+  if(recovery/Math.max(1,repDuration)>1.5)penalty+=0.025;
+  else if(recovery/Math.max(1,repDuration)>0.75)penalty+=0.012;
+
+  if(volumeKm<1.5)penalty+=0.025;
+  else if(volumeKm<3)penalty+=0.012;
+
+  if(rpe<=6)penalty+=0.025;
+  else if(rpe<=8)penalty+=0.012;
+
+  penalty=Math.max(0.05,Math.min(0.19,penalty));
+
+  // Tempo totale di lavoro, corretto per lo sforzo continuo.
+  const anchorTime=avg*reps.length*(1+penalty);
+
+  // Riegel applicato al volume veloce totale.
+  const estimate=anchorTime*Math.pow(targetKm/volumeKm,1.06);
+
+  // Peso maggiore alle sedute con più volume e ripetute lunghe.
+  const weight=Math.min(2.5,Math.max(
+   0.5,
+   Math.sqrt(volumeKm)*(Math.min(repDuration,240)/120)
+  ));
+
+  return {
+   estimate,
+   weight,
+   volumeKm,
+   penalty
+  };
+ }).filter(Boolean);
+
+ if(!estimates.length)return null;
+
+ // Media geometrica pesata delle previsioni.
+ const weightedLog=estimates.reduce(
+  (s,e)=>s+Math.log(e.estimate)*e.weight,0
+ );
+
+ const totalWeight=estimates.reduce((s,e)=>s+e.weight,0);
+ const estimate=Math.exp(weightedLog/totalWeight);
+
+ // Margine d'incertezza.
+ const logs=estimates.map(e=>Math.log(e.estimate));
+ const mean=logs.reduce((a,b)=>a+b,0)/logs.length;
+
+ const spread=Math.sqrt(
+  logs.reduce((s,x)=>s+(x-mean)**2,0)/logs.length
+ );
+
+ const uncertainty=Math.min(
+  0.22,
+  0.10+spread+(estimates.length===1?0.04:0)
+ );
+
+ return {
+  estimate,
+  uncertainty,
+  used:estimates.length
+ };
+}
+
+
+$('calculate').onclick=()=>{
+ let target=Number($('target').value);
+
+ if(!(target>0))
+  return alert('Inserisci una distanza valida.');
+
+ const mode=$('model').value;
+
+ let estimate,b=1.06,uncertainty;
+ let modelLabel,usedCount,extra='';
+
+ // MODALITÀ RIPETUTE
+ if(mode==='workouts'){
+
+  const result=estimateFromWorkouts(
+   data.workouts||[],
+   target
+  );
+
+  if(!result)
+   return alert(
+    'Non hai ancora registrato ripetute valide. '+
+    'Salva prima una sessione nella sezione Allenamenti.'
+   );
+
+  estimate=result.estimate;
+  uncertainty=result.uncertainty;
+  modelLabel='Stima da ripetute';
+  usedCount=result.used;
+
+  extra=`
+   <p class="small muted">
+   La stima utilizza il volume totale delle ripetute,
+   la loro durata, il recupero e la fatica percepita.
+   È un modello sperimentale, non una formula
+   scientificamente validata.
+   </p>
+  `;
+
+ }else{
+
+  // MODALITÀ TEST E GARE
+  if(!data.tests.length)
+   return alert(
+    'Non hai ancora inserito un test o una gara.'
+   );
+
+  const arr=data.tests;
+
+  const fit=
+   arr.length>=2&&mode==='personal'
+   ?fitExponent(arr)
+   :null;
+
+  b=fit?fit.b:1.06;
+
+  estimate=fit
+   ?Math.exp(fit.a+b*Math.log(target))
+   :arr[arr.length-1].sec*
+    Math.pow(
+     target/arr[arr.length-1].km,
+     b
+    );
+
+  const min=Math.min(...arr.map(t=>t.km));
+  const max=Math.max(...arr.map(t=>t.km));
+
+  const outside=target<min/2||target>max*2;
+
+  uncertainty=Math.min(
+   0.15,
+   0.035+
+   (fit?fit.rms:0)+
+   (outside?0.04:0)+
+   (arr.length===1?0.035:0)
+  );
+
+  modelLabel=fit
+   ?'Personalizzato sui test'
+   :'Riegel 1,06';
+
+  usedCount=arr.length;
+
+  extra=`
+   <p class="small muted">
+   Previsione calcolata sui test e sulle gare registrate.
+   </p>
+  `;
+ }
+
+ // VISUALIZZAZIONE RISULTATO
+ const out=$('prediction');
+ out.classList.remove('hidden');
+
+ out.innerHTML=`
+  <div class="result">
+   <div class="eyebrow">PRESTAZIONE STIMATA</div>
+   <div class="big">${fmt(estimate)}</div>
+   <div>${target} km · ${pace(estimate/target)}</div>
+
+   <div class="small muted" style="margin-top:8px">
+    Fascia orientativa:
+    ${fmt(estimate*(1-uncertainty))}
+    –
+    ${fmt(estimate*(1+uncertainty))}
+   </div>
+  </div>
+
+  <div class="metricrow">
+   <span>Modello</span>
+   <strong>${modelLabel}</strong>
+  </div>
+
+  <div class="metricrow">
+   <span>Esponente</span>
+   <strong>${b.toFixed(3)}</strong>
+  </div>
+
+  <div class="metricrow">
+   <span>Sessioni / test utilizzati</span>
+   <strong>${usedCount}</strong>
+  </div>
+
+  ${extra}
+
+  <p class="small muted">
+   La fascia è indicativa e non rappresenta
+   un intervallo statistico certificato.
+   Le stime da ripetute sono meno affidabili
+   di quelle ricavate da test continui.
+  </p>
+ `;
 };
+
 renderWorkoutHistory();renderTests();
 </script></body></html>
