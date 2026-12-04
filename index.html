@@ -1,664 +1,135 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101827">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10241f">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
   <title>PACE LAB</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      padding: 20px;
-      background: #101827;
-      color: #f1f5f9;
-      font-family: Arial, sans-serif;
-    }
-    .container {
-      max-width: 850px;
-      margin: auto;
-    }
-    h1 {
-      color: #38bdf8;
-      margin-bottom: 5px;
-    }
-    .subtitle {
-      color: #94a3b8;
-      margin-top: 0;
-    }
-    .tabs {
-      display: flex;
-      gap: 10px;
-      margin: 25px 0;
-    }
-    button, select, input {
-      font: inherit;
-    }
-    .tabs button,
-    .main-button {
-      border: 0;
-      border-radius: 8px;
-      padding: 12px 16px;
-      background: #1e293b;
-      color: white;
-      cursor: pointer;
-    }
-    .tabs button.active,
-    .main-button {
-      background: #0284c7;
-    }
-    .card {
-      background: #1e293b;
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 18px;
-    }
-    .section {
-      display: none;
-    }
-    .section.active {
-      display: block;
-    }
-    label {
-      display: block;
-      margin: 14px 0 6px;
-      color: #cbd5e1;
-    }
-    input, select {
-      width: 100%;
-      padding: 11px;
-      border: 1px solid #475569;
-      border-radius: 7px;
-      background: #0f172a;
-      color: white;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-    .rep-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin: 10px 0;
-    }
-    .main-button {
-      width: 100%;
-      margin-top: 18px;
-      font-weight: bold;
-    }
-    .result {
-      background: #0f172a;
-      border-radius: 9px;
-      padding: 16px;
-      margin-top: 18px;
-      line-height: 1.7;
-    }
-    .big-result {
-      font-size: 30px;
-      color: #38bdf8;
-      font-weight: bold;
-    }
-    .muted {
-      color: #94a3b8;
-      font-size: 13px;
-    }
-    .workout-item {
-      background: #0f172a;
-      border-radius: 8px;
-      padding: 12px;
-      margin-top: 10px;
-    }
-    .delete-button {
-      background: #991b1b;
-      border: 0;
-      color: white;
-      padding: 7px 10px;
-      border-radius: 6px;
-      margin-top: 8px;
-      cursor: pointer;
-    }
-    @media (max-width: 550px) {
-      body {
-        padding: 12px;
-      }
-      .grid {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
 </head>
 <body>
-<div class="container">
-  <h1>PACE LAB</h1>
-  <p class="subtitle">Analisi degli allenamenti e previsione delle prestazioni</p>
-  <div class="tabs">
-    <button class="active" data-tab="workouts">Allenamenti</button>
-    <button data-tab="predictions">Previsioni</button>
-  </div>
-  <section id="workouts" class="section active">
-    <div class="card">
-      <h2>Registra un allenamento</h2>
-      <div class="grid">
-        <div>
-          <label for="repDistance">Distanza ripetuta</label>
-          <select id="repDistance">
-            <option value="200">200 m</option>
-            <option value="300">300 m</option>
-            <option value="400" selected>400 m</option>
-            <option value="500">500 m</option>
-            <option value="600">600 m</option>
-            <option value="800">800 m</option>
-            <option value="1000">1000 m</option>
-            <option value="1200">1200 m</option>
-            <option value="1600">1600 m</option>
-          </select>
+  <main>
+    <header>
+      <p>RUNNING PERFORMANCE LAB</p>
+      <h1>PACE LAB</h1>
+      <span>Previsioni trasparenti da 400 m a 10 km</span>
+    </header>
+
+    <nav>
+      <button class="active" data-tab="add">Inserisci</button>
+      <button data-tab="forecast">Previsioni</button>
+      <button data-tab="history">Storico</button>
+    </nav>
+
+    <div id="message" role="status"></div>
+
+    <section id="add" class="tab">
+      <article>
+        <h2>Che cosa vuoi registrare?</h2>
+
+        <div class="choice">
+          <button data-kind="race" class="selected">Gara o test</button>
+          <button data-kind="session">Ripetute</button>
         </div>
-        <div>
-          <label for="repCount">Numero ripetute</label>
-          <input id="repCount" type="number" min="1" max="30" value="5">
+
+        <form id="recordForm">
+          <div class="common">
+            <label>Data <input name="date" type="date" required></label>
+
+            <label>Superficie
+              <select name="surface">
+                <option>Pista</option>
+                <option>Asfalto</option>
+                <option>Sterrato</option>
+                <option>Erba</option>
+                <option>Trail</option>
+              </select>
+            </label>
+
+            <label>Scarpa
+              <select name="shoe">
+                <option value="norm">Normale</option>
+                <option value="light">Leggera</option>
+                <option value="spike">Chiodata</option>
+                <option value="carbon">Carbonio</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="raceFields">
+            <label>Distanza (m)
+              <input name="distance" type="number" min="400" max="10000" step="10" value="3000" required>
+            </label>
+
+            <label>Tempo (mm:ss o hh:mm:ss)
+              <input name="time" placeholder="12:34" required>
+            </label>
+
+            <label>Sforzo
+              <select name="effort">
+                <option value="max">Massimale / gara</option>
+                <option value="hard">Molto impegnativo</option>
+                <option value="controlled">Controllato</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="sessionFields" hidden>
+            <label>Fatica percepita (1–10)
+              <input name="rpe" type="number" min="1" max="10" value="8">
+            </label>
+
+            <p class="hint">Ogni riga è indipendente: perfetto per 500 / 600 / 700 m.</p>
+
+            <div id="reps"></div>
+
+            <div class="actions">
+              <button type="button" id="addRep" class="secondary">+ Aggiungi ripetuta</button>
+              <button type="button" id="duplicateRep" class="secondary">Duplica ultima</button>
+            </div>
+          </div>
+
+          <label>Note (facoltative)
+            <input name="notes" maxlength="500">
+          </label>
+
+          <button type="submit">Salva</button>
+        </form>
+      </article>
+    </section>
+
+    <section id="forecast" class="tab" hidden>
+      <article>
+        <h2>Previsione</h2>
+        <p class="hint">Le gare/test sono le misure usate per stimare il tempo. Le ripetute vengono analizzate, ma non trasformate artificialmente in PB.</p>
+
+        <label>Distanza obiettivo
+          <select id="target"></select>
+        </label>
+
+        <button id="forecastButton">Calcola</button>
+        <div id="forecastResult"></div>
+      </article>
+    </section>
+
+    <section id="history" class="tab" hidden>
+      <article>
+        <h2>Storico</h2>
+        <div id="historyList"></div>
+
+        <div class="actions">
+          <button id="exportButton" class="secondary">Esporta backup</button>
+          <label class="secondary file">Importa backup<input id="importInput" type="file" accept="application/json"></label>
+          <button id="clearButton" class="danger">Cancella tutto</button>
         </div>
-        <div>
-          <label for="recovery">Recupero (secondi)</label>
-          <input id="recovery" type="number" min="0" value="120">
-        </div>
-        <div>
-          <label for="rpe">Percezione dello sforzo (1-10)</label>
-          <input id="rpe" type="number" min="1" max="10" value="8">
-        </div>
-      </div>
-      <label for="surface">Superficie</label>
-      <select id="surface">
-        <option value="track">Pista</option>
-        <option value="road" selected>Asfalto</option>
-        <option value="dirt">Terra battuta</option>
-        <option value="grass">Erba</option>
-        <option value="mixed">Mista</option>
-      </select>
-      <label for="elevation">Dislivello positivo totale (metri)</label>
-      <input id="elevation" type="number" min="0" value="0">
-      <h3>Tempi delle ripetute</h3>
-      <div id="repInputs"></div>
-      <button class="main-button" id="exampleButton" type="button">
-        Inserisci esempio
-      </button>
-      <button class="main-button" id="saveWorkout" type="button">
-        Salva allenamento
-      </button>
-      <div id="workoutResult"></div>
-    </div>
-    <div class="card">
-      <h2>Allenamenti salvati</h2>
-      <div id="workoutList"></div>
-    </div>
-  </section>
-  <section id="predictions" class="section">
-    <div class="card">
-      <h2>Previsioni</h2>
-      <label for="model">Metodo di previsione</label>
-      <select id="model">
-        <option value="tests">Basato sui test registrati</option>
-        <option value="workouts">Stima indicativa da ripetute</option>
-      </select>
-      <label for="targetDistance">Distanza da prevedere</label>
-      <select id="targetDistance">
-        <option value="0.8">800 m</option>
-        <option value="1">1000 m</option>
-        <option value="1.5">1500 m</option>
-        <option value="2">2000 m</option>
-        <option value="2.5" selected>2500 m</option>
-        <option value="3">3000 m</option>
-        <option value="5">5000 m</option>
-        <option value="10">10000 m</option>
-      </select>
-      <div id="testInputs">
-        <h3>Aggiungi un test o una gara</h3>
-        <label for="testDistance">Distanza (km)</label>
-        <input id="testDistance" type="number" min="0.1" step="0.1" value="2">
-        <label for="testTime">Tempo (mm:ss)</label>
-        <input id="testTime" type="text" placeholder="07:52">
-        <label for="testSurface">Superficie</label>
-        <select id="testSurface">
-          <option value="track">Pista</option>
-          <option value="road">Asfalto</option>
-          <option value="dirt">Terra battuta</option>
-          <option value="grass">Erba</option>
-          <option value="mixed">Mista</option>
-        </select>
-        <label for="testElevation">Dislivello positivo (metri)</label>
-        <input id="testElevation" type="number" min="0" value="0">
-        <label for="testEffort">Sforzo percepito (1-10)</label>
-        <input id="testEffort" type="number" min="1" max="10" value="10">
-        <button class="main-button" id="saveTest" type="button">
-          Salva test
-        </button>
-      </div>
-      <button class="main-button" id="calculate" type="button">
-        Calcola previsione
-      </button>
-      <div id="predictionResult"></div>
-    </div>
-    <div class="card">
-      <h2>Test salvati</h2>
-      <div id="testList"></div>
-    </div>
-  </section>
-</div>
-<script>
-  const $ = id => document.getElementById(id);
-  const STORAGE_KEY = "pace-lab-2-data";
-  let data = {
-    workouts: [],
-    tests: []
-  };
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved && Array.isArray(saved.workouts) && Array.isArray(saved.tests)) {
-      data = saved;
-    }
-  } catch (error) {
-    console.error("Errore nel caricamento dei dati:", error);
-  }
-  function saveData() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  }
-  function formatTime(seconds) {
-    if (!Number.isFinite(seconds) || seconds < 0) return "--:--";
-    const minutes = Math.floor(seconds / 60);
-    const remaining = Math.round(seconds % 60);
-    return String(minutes).padStart(2, "0") + ":" +
-      String(remaining).padStart(2, "0");
-  }
-  function parseTime(value) {
-    const parts = value.trim().split(":");
-    if (parts.length === 1) {
-      const seconds = Number(parts[0]);
-      return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
-    }
-    if (parts.length === 2) {
-      const minutes = Number(parts[0]);
-      const seconds = Number(parts[1]);
-      if (
-        Number.isFinite(minutes) &&
-        Number.isFinite(seconds) &&
-        minutes >= 0 &&
-        seconds >= 0 &&
-        seconds < 60
-      ) {
-        return minutes * 60 + seconds;
-      }
-    }
-    return null;
-  }
-  function paceFromTime(time, distanceKm) {
-    return time / distanceKm;
-  }
-  function formatPace(secondsPerKm) {
-    const minutes = Math.floor(secondsPerKm / 60);
-    const seconds = Math.round(secondsPerKm % 60);
-    return minutes + ":" + String(seconds).padStart(2, "0") + "/km";
-  }
-  function renderRepInputs() {
-    const count = Math.max(1, Math.min(30, Number($("repCount").value) || 1));
-    $("repInputs").innerHTML = "";
-    for (let i = 0; i < count; i++) {
-      const row = document.createElement("div");
-      row.className = "rep-row";
-      row.innerHTML = `
-        <div>
-          <label>Ripetuta ${i + 1} - minuti</label>
-          <input type="number" min="0" class="rep-minutes" value="0">
-        </div>
-        <div>
-          <label>Secondi</label>
-          <input type="number" min="0" max="59" class="rep-seconds" value="0">
-        </div>
-      `;
-      $("repInputs").appendChild(row);
-    }
-  }
-  $("repCount").addEventListener("change", renderRepInputs);
-  function getRepTimes() {
-    const minutes = [...document.querySelectorAll(".rep-minutes")];
-    const seconds = [...document.querySelectorAll(".rep-seconds")];
-    const times = [];
-    for (let i = 0; i < minutes.length; i++) {
-      const m = Number(minutes[i].value);
-      const s = Number(seconds[i].value);
-      if (
-        !Number.isFinite(m) ||
-        !Number.isFinite(s) ||
-        m < 0 ||
-        s < 0 ||
-        s >= 60
-      ) {
-        return null;
-      }
-      const total = m * 60 + s;
-      if (total <= 0) return null;
-      times.push(total);
-    }
-    return times;
-  }
-  function average(values) {
-    return values.reduce((sum, value) => sum + value, 0) / values.length;
-  }
-  function renderWorkouts() {
-    if (data.workouts.length === 0) {
-      $("workoutList").innerHTML = '<p class="muted">Nessun allenamento salvato.</p>';
-      return;
-    }
-    $("workoutList").innerHTML = data.workouts.map((workout, index) => `
-      <div class="workout-item">
-        <strong>${workout.count} × ${workout.distance} m</strong><br>
-        Tempi: ${workout.times.map(formatTime).join(" · ")}<br>
-        Passo medio: ${formatPace(workout.averagePace)}<br>
-        Recupero: ${workout.recovery} secondi · RPE: ${workout.rpe}/10
-        <br>
-        <button class="delete-button" onclick="deleteWorkout(${index})">
-          Elimina
-        </button>
-      </div>
-    `).join("");
-  }
-  function renderTests() {
-    if (data.tests.length === 0) {
-      $("testList").innerHTML = '<p class="muted">Nessun test salvato.</p>';
-      return;
-    }
-    $("testList").innerHTML = data.tests.map((test, index) => `
-      <div class="workout-item">
-        <strong>${test.distance} km</strong><br>
-        Tempo: ${formatTime(test.time)}<br>
-        Passo: ${formatPace(test.time / test.distance)}<br>
-        Superficie: ${test.surface} · RPE: ${test.effort}/10
-        <br>
-        <button class="delete-button" onclick="deleteTest(${index})">
-          Elimina
-        </button>
-      </div>
-    `).join("");
-  }
-  function deleteWorkout(index) {
-    data.workouts.splice(index, 1);
-    saveData();
-    renderWorkouts();
-  }
-  function deleteTest(index) {
-    data.tests.splice(index, 1);
-    saveData();
-    renderTests();
-  }
-  $("saveWorkout").addEventListener("click", () => {
-    const times = getRepTimes();
-    if (!times) {
-      alert("Inserisci un tempo valido per ogni ripetuta.");
-      return;
-    }
-    const distance = Number($("repDistance").value);
-    const recovery = Number($("recovery").value);
-    const rpe = Number($("rpe").value);
-    const elevation = Number($("elevation").value);
-    if (
-      !Number.isFinite(recovery) || recovery < 0 ||
-      !Number.isFinite(rpe) || rpe < 1 || rpe > 10 ||
-      !Number.isFinite(elevation) || elevation < 0
-    ) {
-      alert("Controlla i valori inseriti.");
-      return;
-    }
-    const averageTime = average(times);
-    const workout = {
-      date: new Date().toISOString(),
-      distance,
-      count: times.length,
-      times,
-      recovery,
-      rpe,
-      elevation,
-      surface: $("surface").value,
-      averagePace: averageTime / (distance / 1000)
-    };
-    data.workouts.push(workout);
-    saveData();
-    renderWorkouts();
-    $("workoutResult").innerHTML = `
-      <div class="result">
-        <strong>Allenamento salvato!</strong><br>
-        Passo medio delle ripetute:
-        <strong>${formatPace(workout.averagePace)}</strong><br>
-        Ripetuta più veloce: ${formatTime(Math.min(...times))}<br>
-        Ripetuta più lenta: ${formatTime(Math.max(...times))}
-      </div>
-    `;
-  });
-  $("exampleButton").addEventListener("click", () => {
-    const example = [78, 77, 76, 75, 72];
-    $("repCount").value = example.length;
-    renderRepInputs();
-    const minutes = document.querySelectorAll(".rep-minutes");
-    const seconds = document.querySelectorAll(".rep-seconds");
-    example.forEach((time, index) => {
-      minutes[index].value = Math.floor(time / 60);
-      seconds[index].value = time % 60;
-    });
-  });
-  $("saveTest").addEventListener("click", () => {
-    const distance = Number($("testDistance").value);
-    const time = parseTime($("testTime").value);
-    const elevation = Number($("testElevation").value);
-    const effort = Number($("testEffort").value);
-    if (
-      !Number.isFinite(distance) || distance <= 0 ||
-      !time ||
-      !Number.isFinite(elevation) || elevation < 0 ||
-      !Number.isFinite(effort) || effort < 1 || effort > 10
-    ) {
-      alert("Inserisci dati validi per il test.");
-      return;
-    }
-    data.tests.push({
-      distance,
-      time,
-      elevation,
-      effort,
-      surface: $("testSurface").value
-    });
-    saveData();
-    renderTests();
-    $("testTime").value = "";
-    alert("Test salvato!");
-  });
-  function fitExponent(tests) {
-    if (tests.length < 2) return 1.06;
-    const x = tests.map(test => Math.log(test.distance));
-    const y = tests.map(test => Math.log(test.time));
-    const meanX = average(x);
-    const meanY = average(y);
-    let numerator = 0;
-    let denominator = 0;
-    for (let i = 0; i < x.length; i++) {
-      numerator += (x[i] - meanX) * (y[i] - meanY);
-      denominator += (x[i] - meanX) ** 2;
-    }
-    if (denominator === 0) return 1.06;
-    const exponent = numerator / denominator;
-    return Math.max(1.02, Math.min(1.15, exponent));
-  }
-  function estimateFromTests(targetKm) {
-    if (data.tests.length === 0) {
-      return null;
-    }
-    if (data.tests.length === 1) {
-      const test = data.tests[0];
-      const estimate = test.time *
-        Math.pow(targetKm / test.distance, 1.06);
-      return {
-        time: estimate,
-        uncertainty: 0.10,
-        description: "Previsione basata su un solo test e sulla formula di Riegel."
-      };
-    }
-    const exponent = fitExponent(data.tests);
-    const predictions = data.tests.map(test =>
-      test.time * Math.pow(targetKm / test.distance, exponent)
-    );
-    return {
-      time: average(predictions),
-      uncertainty: 0.07,
-      description: "Previsione ricavata dai test registrati."
-    };
-  }
-  /*
-    Stima sperimentale dagli allenamenti a ripetute.
-    Le ripetute non equivalgono a una gara continua:
-    recuperi, volume, intensità e tipo di allenamento
-    influenzano molto il risultato.
-    Per questo la previsione viene presentata con
-    un margine di incertezza ampio.
-  */
-  function estimateFromWorkouts(workouts, targetKm) {
-    if (!workouts || workouts.length === 0) {
-      return null;
-    }
-    const estimates = [];
-    workouts.forEach(workout => {
-      const averageRepTime = average(workout.times);
-      const repDistanceKm = workout.distance / 1000;
-      const totalFastVolume = repDistanceKm * workout.count;
-      if (totalFastVolume <= 0) return;
-      const averageRepSeconds = averageRepTime;
-      const recoveryRatio = workout.recovery / averageRepSeconds;
-      let penalty = 0.08;
-      if (averageRepSeconds < 45) {
-        penalty += 0.045;
-      } else if (averageRepSeconds < 90) {
-        penalty += 0.03;
-      } else if (averageRepSeconds < 180) {
-        penalty += 0.02;
-      }
-      if (recoveryRatio > 1.5) {
-        penalty += 0.025;
-      } else if (recoveryRatio > 0.75) {
-        penalty += 0.012;
-      }
-      if (totalFastVolume < 1.5) {
-        penalty += 0.035;
-      } else if (totalFastVolume < 3) {
-        penalty += 0.02;
-      }
-      if (workout.rpe <= 6) {
-        penalty += 0.025;
-      } else if (workout.rpe <= 8) {
-        penalty += 0.012;
-      }
-      if (workout.elevation > 30) {
-        penalty += 0.015;
-      }
-      if (workout.surface === "grass" || workout.surface === "mixed") {
-        penalty += 0.01;
-      }
-      penalty = Math.max(0.08, Math.min(0.25, penalty));
-      /*
-        Ricava un tempo indicativo dalla velocità media
-        delle ripetute, applicando una correzione prudenziale.
-        Non è una conversione scientificamente validata.
-      */
-      const adjustedPace = averageRepTime / repDistanceKm *
-        (1 + penalty);
-      const estimate = adjustedPace * targetKm;
-      const volumeWeight = Math.sqrt(totalFastVolume);
-      const durationWeight = Math.min(averageRepSeconds, 240) / 120;
-      const weight = Math.max(
-        0.5,
-        Math.min(2.5, volumeWeight * durationWeight)
-      );
-      estimates.push({
-        time: estimate,
-        weight
-      });
-    });
-    if (estimates.length === 0) return null;
-    const weightedLogSum = estimates.reduce(
-      (sum, item) => sum + Math.log(item.time) * item.weight,
-      0
-    );
-    const totalWeight = estimates.reduce(
-      (sum, item) => sum + item.weight,
-      0
-    );
-    const estimate = Math.exp(weightedLogSum / totalWeight);
-    const values = estimates.map(item => item.time);
-    const spread = values.length > 1
-      ? (Math.max(...values) - Math.min(...values)) / estimate
-      : 0;
-    const uncertainty = Math.min(
-      0.25,
-      0.15 + spread / 2 + (estimates.length === 1 ? 0.04 : 0)
-    );
-    return {
-      time: estimate,
-      uncertainty,
-      description: "Stima sperimentale basata sul ritmo delle ripetute registrate."
-    };
-  }
-  $("model").addEventListener("change", () => {
-    const isWorkoutModel = $("model").value === "workouts";
-    $("testInputs").style.display = isWorkoutModel ? "none" : "block";
-  });
-  $("calculate").addEventListener("click", () => {
-    const targetKm = Number($("targetDistance").value);
-    let result;
-    if ($("model").value === "workouts") {
-      result = estimateFromWorkouts(data.workouts, targetKm);
-    } else {
-      result = estimateFromTests(targetKm);
-    }
-    if (!result) {
-      $("predictionResult").innerHTML = `
-        <div class="result">
-          Non ci sono dati sufficienti. Salva prima almeno un allenamento
-          o un test, in base al metodo selezionato.
-        </div>
-      `;
-      return;
-    }
-    const lower = result.time * (1 - result.uncertainty);
-    const upper = result.time * (1 + result.uncertainty);
-    $("predictionResult").innerHTML = `
-      <div class="result">
-        <div class="muted">Tempo stimato sui ${targetKm} km</div>
-        <div class="big-result">${formatTime(result.time)}</div>
-        <strong>Intervallo indicativo:</strong><br>
-        ${formatTime(lower)} – ${formatTime(upper)}
-        <p class="muted">${result.description}</p>
-        <p class="muted">
-          Questa è una stima orientativa, non una garanzia
-          del risultato ottenibile in gara. In particolare,
-          le ripetute con recupero non sono direttamente
-          equivalenti a una prova continua.
-        </p>
-      </div>
-    `;
-  });
-  document.querySelectorAll(".tabs button").forEach(button => {
-    button.addEventListener("click", () => {
-      document.querySelectorAll(".tabs button").forEach(item =>
-        item.classList.remove("active")
-      );
-      document.querySelectorAll(".section").forEach(section =>
-        section.classList.remove("active")
-      );
-      button.classList.add("active");
-      $(button.dataset.tab).classList.add("active");
-    });
-  });
-  renderRepInputs();
-  renderWorkouts();
-  renderTests();
-</script>
+      </article>
+    </section>
+
+    <footer>Stime indicative: verifica sempre con allenatore, salute e condizioni reali.</footer>
+  </main>
+
+  <script src="model.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
