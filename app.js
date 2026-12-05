@@ -128,7 +128,6 @@ $('#clearB').onclick = e => {
   clearTimeout(ck); ck = 0; e.target.textContent = 'Cancella tutto'; recs = []; changed(); renderH();
 };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-})();
 
 })();
 
