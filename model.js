@@ -7,7 +7,7 @@
 (function (root) {
 'use strict';
 const DAY = 864e5, TARGETS = [400, 800, 1500, 3000, 5000, 10000];
-const P = { tau: 400, jog: 1.25, tau0: 12, k: .07, hl: 70, dp: 200, dpS: .4, sR: .02, sW: .25, sess: .6 };
+const P = { tau: 400, jog: 1.25, tau0: 25, k: .07, hl: 70, dp: 200, dpS: .4, sR: .02, sW: .25, sess: .6 };
 const SHOE = { norm: 1, normale: 1, light: .99, leggera: .99, spike: .985, chiodata: .985, carbon: .975, carbonio: .975, worn: 1.01, usurata: 1.01 };
 const SURF = { pista: 1, asfalto: 1, sterrato: 1.03, erba: 1.05, trail: 1.08 };
 const EF = { max: [1, 1], hard: [.6, .985], controlled: [.3, .95] }; // [peso, moltiplicatore tempo]
@@ -77,7 +77,7 @@ function fit(R, S) {
     const dp = 60 * Math.pow(10, i / 47), m = { cs, dp }; let J = (Math.log(dp / P.dp) / P.dpS) ** 2;
     for (const r of R) { const x = Math.log(curve(m, r.t) / r.d) / P.sR; J += r.w * x * x; }
     for (const s of S) {
-      const q = wEnd(m, s.segs), phi = Math.min(1, Math.max(.1, (s.rpe - 3) / 7)), x = (q.last - phi * dp) / (P.sW * dp); J += s.w * x * x;
+      const q = wEnd(m, s.segs), phi = Math.min(1, Math.max(.1, (s.rpe - 2) / 8)), x = (q.last - phi * dp) / (P.sW * dp); J += s.w * x * x;
       if (q.mx > 1.05 * dp) { const y = (q.mx - 1.05 * dp) / (.05 * dp); J += 4 * y * y; }
     }
     cells.push({ m, J }); if (J < Jm) Jm = J;
@@ -100,7 +100,7 @@ function build(recs, asOf, corr) {
     if (r.type === 'race') { const e = EF[r.effort] || EF.max; R.push({ d: r.distance, t: r.seconds * e[1] / (corr ? cond(r, r.distance) : 1), w: w * e[0] }); }
     else if (r.type === 'session') {
       const c = corr ? cond(r, r.repetitions.reduce((a, x) => a + x.distance, 0)) : 1;
-      S.push({ segs: r.repetitions.map(x => ({ d: x.distance, t: x.seconds / c, rec: x.recovery, jog: x.recoveryType === 'jog' })), rpe: r.rpe, w: w * P.sess });
+      S.push({ segs: r.repetitions.map(x => ({ d: x.distance * (1 - .08 * Math.exp(-(x.seconds / c) / 120)), t: x.seconds / c, rec: x.recovery, jog: x.recoveryType === 'jog' })), rpe: r.rpe, w: w * P.sess });
     }
   }
   const f = R.length || S.length ? fit(R, S) : [], mean = k => f.reduce((a, c) => a + c.q * c.m[k], 0);
