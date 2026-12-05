@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10241f">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <title>PACE LAB</title>
+</head>
+<body>
+  <main>
+    <header>
+      <p>RUNNING PERFORMANCE LAB</p>
+      <h1>PACE LAB</h1>
+      <span>Previsioni trasparenti da 400 m a 10 km</span>
+    </header>
+
+    <nav>
+      <button class="active" data-tab="add">Inserisci</button>
+      <button data-tab="forecast">Previsioni</button>
+      <button data-tab="history">Storico</button>
+    </nav>
+
+    <div id="message" role="status"></div>
+
+    <section id="add" class="tab">
+      <article>
+        <h2>Che cosa vuoi registrare?</h2>
+
+        <div class="choice">
+          <button data-kind="race" class="selected">Gara o test</button>
+          <button data-kind="session">Ripetute</button>
+        </div>
+
+        <form id="recordForm">
+          <div class="common">
+            <label>Data <input name="date" type="date" required></label>
+
+            <label>Superficie
+              <select name="surface">
+                <option>Pista</option>
+                <option>Asfalto</option>
+                <option>Sterrato</option>
+                <option>Erba</option>
+                <option>Trail</option>
+              </select>
+            </label>
+
+            <label>Scarpa
+              <select name="shoe">
+                <option value="norm">Normale</option>
+                <option value="light">Leggera</option>
+                <option value="spike">Chiodata</option>
+                <option value="carbon">Carbonio</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="raceFields">
+            <label>Distanza (m)
+              <input name="distance" type="number" min="400" max="10000" step="10" value="3000" required>
+            </label>
+
+            <label>Tempo (mm:ss o hh:mm:ss)
+              <input name="time" placeholder="12:34" required>
+            </label>
+
+            <label>Sforzo
+              <select name="effort">
+                <option value="max">Massimale / gara</option>
+                <option value="hard">Molto impegnativo</option>
+                <option value="controlled">Controllato</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="sessionFields" hidden>
+            <label>Fatica percepita (1–10)
+              <input name="rpe" type="number" min="1" max="10" value="8">
+            </label>
+
+            <p class="hint">Ogni riga è indipendente: perfetto per 500 / 600 / 700 m.</p>
+
+            <div id="reps"></div>
+
+            <div class="actions">
+              <button type="button" id="addRep" class="secondary">+ Aggiungi ripetuta</button>
+              <button type="button" id="duplicateRep" class="secondary">Duplica ultima</button>
+            </div>
+          </div>
+
+          <label>Note (facoltative)
+            <input name="notes" maxlength="500">
+          </label>
+
+          <button type="submit">Salva</button>
+        </form>
+      </article>
+    </section>
+
+    <section id="forecast" class="tab" hidden>
+      <article>
+        <h2>Previsione</h2>
+        <p class="hint">Le gare/test sono le misure usate per stimare il tempo. Le ripetute vengono analizzate, ma non trasformate artificialmente in PB.</p>
+
+        <label>Distanza obiettivo
+          <select id="target"></select>
+        </label>
+
+        <button id="forecastButton">Calcola</button>
+        <div id="forecastResult"></div>
+      </article>
+    </section>
+
+    <section id="history" class="tab" hidden>
+      <article>
+        <h2>Storico</h2>
+        <div id="historyList"></div>
+
+        <div class="actions">
+          <button id="exportButton" class="secondary">Esporta backup</button>
+          <label class="secondary file">Importa backup<input id="importInput" type="file" accept="application/json"></label>
+          <button id="clearButton" class="danger">Cancella tutto</button>
+        </div>
+      </article>
+    </section>
+
+    <footer>Stime indicative: verifica sempre con allenatore, salute e condizioni reali.</footer>
+  </main>
+
+  <script src="model.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
