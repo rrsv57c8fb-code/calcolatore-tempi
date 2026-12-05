@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1512">
 <meta name="color-scheme" content="dark light">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3">
 <title>PACE LAB</title>
 </head>
 <body>
@@ -90,10 +90,12 @@
  </article>
 </section>
 
-<footer class="hint" style="text-align:center">Stime indicative: verifica sempre con allenatore, salute e condizioni reali.</footer>
+<footer class="hint" style="text-align:center">Stime indicative: verifica sempre con allenatore, salute e condizioni reali.<div id="diag"></div></footer>
 </main>
 <nav class="bar"><button data-tab="add" class="on">Inserisci</button><button data-tab="forecast">Previsione</button><button data-tab="train">Allenamento</button><button data-tab="history">Storico</button></nav>
-<script src="model.js"></script>
-<script src="app.js"></script>
+<script>window.addEventListener('error',function(e){var m=document.getElementById('message');m.textContent='Errore: '+e.message+' ('+String(e.filename||'').split('/').pop()+':'+e.lineno+')'})</script>
+<script src="model.js?v=3"></script>
+<script src="app.js?v=3"></script>
+<script>(function(){var ok=typeof PaceModel!=='undefined'&&!!PaceModel.createModel,b=document.querySelector('.bar button'),a=!!(b&&typeof b.onclick==='function');document.getElementById('diag').textContent='Diagnosi · pagina v3 · model.js '+(ok?'ok':'VECCHIO o mancante')+' · app.js '+(a?'ok':'non avviato')})()</script>
 </body>
 </html>
